@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PropAI Daily Work Dashboard - Track progress on building Hyderabad's premier AI-powered real estate calling SaaS.">
+  <title>PropAI Build Dashboard</title>
+  
+  <!-- Preconnecting Google Fonts for rapid, premium typography load -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Clean, premium monochrome design system variables */
+    :root {
+      --bg-color: #0A0A0A;
+      --card-bg: #121212;
+      --card-hover-bg: #161616;
+      --border-color: #262626;
+      --border-hover: #404040;
+      --text-primary: #FFFFFF;
+      --text-secondary: #8E8E93;
+      --text-muted: #48484A;
+      --accent: #FFFFFF;
+      --accent-dim: #E5E5E5;
+      
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 40px 24px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Core container restricting max-width for desktop readability */
+    .dashboard-container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* --- HEADER SECTION --- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 24px;
+    }
+
+    .brand-section h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .brand-section p {
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    .header-meta {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .header-date {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .header-location {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* --- LAYOUT GRID --- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Column Styles */
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      position: sticky;
+      top: 32px;
+    }
+
+    /* --- CARD BASICS --- */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      transition: var(--transition-smooth);
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* --- SECTION 1: OVERALL PROGRESS TRACKER --- */
+    .progress-hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .progress-hero {
+        grid-template-columns: 1.2fr 2fr;
+        gap: 32px;
+        align-items: center;
+      }
+    }
+
+    .hero-stat-container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-percentage {
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1;
+      font-family: var(--font-mono);
+      letter-spacing: -0.05em;
+    }
+
+    .hero-status-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-bar-container {
+      background-color: #1A1A1A;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      width: 100%;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      border-radius: 6px;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-box {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      background-color: #0E0E0E;
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .stat-lbl {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* --- SECTION 2: PHASE CHECKLIST --- */
+    .phase-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .collapsible-wrapper {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #0E0E0E;
+      transition: var(--transition-smooth);
+    }
+
+    .collapsible-wrapper:hover {
+      border-color: var(--border-hover);
+    }
+
+    .collapsible-header {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      background-color: var(--card-bg);
+      transition: var(--transition-smooth);
+    }
+
+    .collapsible-header:hover {
+      background-color: var(--card-hover-bg);
+    }
+
+    .collapsible-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: var(--text-secondary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .collapsible-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .collapsible-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background-color: #1C1C1E;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .collapsible-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .collapsible-content.expanded {
+      opacity: 1;
+    }
+
+    .collapsible-body {
+      padding: 12px 20px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Nested Week Layout (Phase 1 specific) */
+    .nested-week-wrapper {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      background-color: #080808;
+    }
+
+    .nested-week-header {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      background-color: #121212;
+      transition: var(--transition-smooth);
+    }
+
+    .nested-week-header:hover {
+      background-color: #161616;
+    }
+
+    .nested-week-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Checkbox & Task Row */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition-smooth);
+    }
+
+    .task-item:hover {
+      background-color: #181818;
+    }
+
+    .task-checkbox-input {
+      display: none;
+    }
+
+    .custom-checkbox-box {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--text-secondary);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background-color: transparent;
+      transition: var(--transition-bounce);
+    }
+
+    .task-checkbox-input:checked + .custom-checkbox-box {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .custom-checkbox-box::after {
+      content: '';
+      width: 4px;
+      height: 8px;
+      border: solid var(--bg-color);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) scale(0);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      margin-bottom: 2px;
+    }
+
+    .task-checkbox-input:checked + .custom-checkbox-box::after {
+      transform: rotate(45deg) scale(1);
+    }
+
+    .task-label-text {
+      font-size: 0.85rem;
+      color: #E5E5E5;
+      line-height: 1.5;
+      transition: var(--transition-smooth);
+      text-decoration: line-through transparent;
+    }
+
+    .task-checkbox-input:checked ~ .task-label-text {
+      color: var(--text-muted);
+      text-decoration-color: var(--text-muted);
+    }
+
+    /* --- SECTION 3: DAILY FOCUS WIDGET --- */
+    .daily-focus-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .focus-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .focus-task-container {
+      padding: 16px;
+      background-color: #080808;
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 100px;
+      justify-content: center;
+    }
+
+    .focus-phase-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .focus-task-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .btn-focus-done {
+      background-color: var(--accent);
+      color: var(--bg-color);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: none;
+      border-radius: 6px;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      width: 100%;
+      text-align: center;
+    }
+
+    .btn-focus-done:hover {
+      background-color: var(--accent-dim);
+      transform: translateY(-1px);
+    }
+
+    .btn-focus-done:active {
+      transform: translateY(0);
+    }
+
+    .btn-focus-done:disabled {
+      background-color: #1A1A1A;
+      color: var(--text-muted);
+      cursor: not-allowed;
+      border: 1px solid var(--border-color);
+      transform: none;
+    }
+
+    /* --- SECTION 4: EXPENSE TRACKER --- */
+    .expense-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .expense-table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: #0E0E0E;
+    }
+
+    .expense-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-align: left;
+    }
+
+    .expense-table th {
+      background-color: var(--card-bg);
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 10px 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .expense-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1A1A1A;
+      color: var(--text-primary);
+    }
+
+    .expense-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .expense-table tr.total-row td {
+      font-weight: 700;
+      background-color: #161616;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .grand-total-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-radius: 8px;
+      background-color: var(--text-primary);
+      color: var(--bg-color);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .grand-total-card span:last-child {
+      font-size: 1.2rem;
+    }
+
+    /* --- RESPONSIBLE MEDIA QUERIES --- */
+    @media (max-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .sidebar-column {
+        position: static;
+      }
+      
+      body {
+        padding: 24px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    
+    <!-- HEADER BAR -->
+    <header>
+      <div class="brand-section">
+        <h1>PropAI Build Hub</h1>
+        <p>Real Estate calling SaaS • Hyderabad, Telangana</p>
+      </div>
+      <div class="header-meta">
+        <div class="header-date" id="current-date-display">--:--</div>
+        <div class="header-location">HYDERABAD, IN</div>
+      </div>
+    </header>
+
+    <!-- CONTENT LAYOUT -->
+    <div class="dashboard-grid">
+      
+      <!-- MAIN WORK COLUMN -->
+      <main class="main-column">
+        
+        <!-- SECTION 1: OVERALL PROGRESS TRACKER -->
+        <section class="card" aria-labelledby="section-progress-title">
+          <h2 class="card-title" id="section-progress-title">
+            <span>Overall Progress</span>
+            <span style="font-size: 0.7rem; font-weight: normal;">Live Update</span>
+          </h2>
+          
+          <div class="progress-hero">
+            <div class="hero-stat-container">
+              <div class="hero-percentage" id="progress-percentage-val">0%</div>
+              <div class="hero-status-label" id="progress-status-lbl">
+                Getting Started
+              </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+              <div class="progress-bar-container" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar-fill" id="progress-bar-el"></div>
+              </div>
+              
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-val" id="stats-total">--</div>
+                  <div class="stat-lbl">Total Tasks</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-val" id="stats-completed">--</div>
+                  <div class="stat-lbl">Completed</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-val" id="stats-remaining">--</div>
+                  <div class="stat-lbl">Remaining</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-val" id="stats-elapsed">--</div>
+                  <div class="stat-lbl">Days Elapsed</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: PHASE CHECKLIST -->
+        <section class="card" aria-labelledby="section-checklist-title">
+          <h2 class="card-title" id="section-checklist-title">
+            <span>Phase Checklist</span>
+            <span style="font-size: 0.7rem; font-weight: normal;">Collapsible Sections</span>
+          </h2>
+          
+          <div class="phase-container" id="checklist-container">
+            <!-- Programmatically rendered to avoid copy-paste code bloat, retain perfect IDs, and bindings -->
+          </div>
+        </section>
+
+      </main>
+
+      <!-- SIDEBAR INTERACTIVES -->
+      <aside class="sidebar-column">
+        
+        <!-- SECTION 3: DAILY FOCUS WIDGET -->
+        <section class="daily-focus-card" aria-labelledby="section-focus-title">
+          <h2 class="card-title" id="section-focus-title" style="margin-bottom: 0; border: none; padding-bottom: 0;">
+            <span>Daily Focus</span>
+          </h2>
+          
+          <div class="focus-meta">
+            <span id="focus-date-lbl">TODAY</span>
+            <span>NEXT ACTION</span>
+          </div>
+
+          <div class="focus-task-container">
+            <div class="focus-phase-title" id="focus-phase-title">Active Phase</div>
+            <div class="focus-task-text" id="focus-task-text">Retrieve pending task from setup...</div>
+          </div>
+
+          <button class="btn-focus-done" id="btn-focus-action" onclick="completeFocusTask()">
+            Mark Complete
+          </button>
+        </section>
+
+        <!-- SECTION 4: EXPENSE TRACKER -->
+        <section class="card" aria-labelledby="section-expenses-title">
+          <h2 class="card-title" id="section-expenses-title">
+            <span>Expense Tracker</span>
+            <span style="font-size: 0.7rem; font-weight: normal;">Month 1 & 2 Budget</span>
+          </h2>
+          
+          <div class="expense-section">
+            
+            <!-- Month 1 -->
+            <div>
+              <h3 style="font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; margin-bottom: 8px; color: var(--text-secondary);">Month 1</h3>
+              <div class="expense-table-wrapper">
+                <table class="expense-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th style="text-align: right;">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Claude API</td>
+                      <td style="text-align: right;">Rs. 1,700</td>
+                    </tr>
+                    <tr>
+                      <td>Vapi.ai ($50/mo Starter)</td>
+                      <td style="text-align: right;">Rs. 4,250</td>
+                    </tr>
+                    <tr>
+                      <td>Twilio Numbers (2 Indian)</td>
+                      <td style="text-align: right;">Rs. 1,620</td>
+                    </tr>
+                    <tr>
+                      <td>Render Backend Hosting</td>
+                      <td style="text-align: right;">Rs. 600</td>
+                    </tr>
+                    <tr>
+                      <td>Domain (propai.in)</td>
+                      <td style="text-align: right;">Rs. 800</td>
+                    </tr>
+                    <tr>
+                      <td>WhatsApp Setup</td>
+                      <td style="text-align: right;">Rs. 500</td>
+                    </tr>
+                    <tr>
+                      <td>Buffer Space</td>
+                      <td style="text-align: right;">Rs. 1,000</td>
+                    </tr>
+                    <tr class="total-row">
+                      <td>TOTAL</td>
+                      <td style="text-align: right;">Rs. 10,470</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Month 2 -->
+            <div>
+              <h3 style="font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; margin-bottom: 8px; color: var(--text-secondary);">Month 2</h3>
+              <div class="expense-table-wrapper">
+                <table class="expense-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th style="text-align: right;">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Claude API Usage</td>
+                      <td style="text-align: right;">Rs. 1,700</td>
+                    </tr>
+                    <tr>
+                      <td>Vapi.ai Usage</td>
+                      <td style="text-align: right;">Rs. 4,250</td>
+                    </tr>
+                    <tr>
+                      <td>Twilio Airtime</td>
+                      <td style="text-align: right;">Rs. 800</td>
+                    </tr>
+                    <tr>
+                      <td>Render API</td>
+                      <td style="text-align: right;">Rs. 600</td>
+                    </tr>
+                    <tr>
+                      <td>WhatsApp Sessions</td>
+                      <td style="text-align: right;">Rs. 300</td>
+                    </tr>
+                    <tr>
+                      <td>Buffer</td>
+                      <td style="text-align: right;">Rs. 1,000</td>
+                    </tr>
+                    <tr class="total-row">
+                      <td>TOTAL</td>
+                      <td style="text-align: right;">Rs. 8,650</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- GRAND TOTAL -->
+            <div class="grand-total-card">
+              <span>2-MONTH GRAND TOTAL</span>
+              <span>Rs. 19,120</span>
+            </div>
+
+          </div>
+        </section>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Constants config
+    const START_DATE = "2026-05-29";
+
+    // Standard roadmap structure matching business plans perfectly
+    const ROADMAP = [
+      {
+        id: "phase-1",
+        title: "PHASE 1 — Month 1-2: Build & Test (Week by Week)",
+        isNested: true,
+        weeks: [
+          {
+            id: "phase-1-week-1",
+            title: "Week 1 - Environment Setup",
+            tasks: [
+              { id: "p1-w1-t1", label: "Create Anthropic API account and test Claude API" },
+              { id: "p1-w1-t2", label: "Create Vapi.ai account ($50/mo Starter plan)" },
+              { id: "p1-w1-t3", label: "Create Twilio account and get 2 Indian phone numbers" },
+              { id: "p1-w1-t4", label: "Set up Supabase project (database + auth)" },
+              { id: "p1-w1-t5", label: "Create Render.com account for backend hosting" },
+              { id: "p1-w1-t6", label: "Create Vercel account for frontend hosting" },
+              { id: "p1-w1-t7", label: "Set up GitHub — create 2 repos (frontend + backend)" },
+              { id: "p1-w1-t8", label: "Buy domain name (propai.in or similar)" },
+              { id: "p1-w1-t9", label: "Set up Supabase tables: clients, calls, leads, appointments" }
+            ]
+          },
+          {
+            id: "phase-1-week-2",
+            title: "Week 2 - Core Backend",
+            tasks: [
+              { id: "p1-w2-t1", label: "Build FastAPI project structure" },
+              { id: "p1-w2-t2", label: "Build /upload-csv endpoint" },
+              { id: "p1-w2-t3", label: "Build /start-calls endpoint" },
+              { id: "p1-w2-t4", label: "Build /get-leads endpoint" },
+              { id: "p1-w2-t5", label: "Build /dashboard-stats endpoint" },
+              { id: "p1-w2-t6", label: "Connect Twilio + Vapi.ai — make first test AI call" },
+              { id: "p1-w2-t7", label: "Connect Claude API to conversation logic" },
+              { id: "p1-w2-t8", label: "Test with 5 real phone numbers" }
+            ]
+          },
+          {
+            id: "phase-1-week-3",
+            title: "Week 3 - Dashboard Build",
+            tasks: [
+              { id: "p1-w3-t1", label: "Build Client Dashboard in React (CSV upload panel)" },
+              { id: "p1-w3-t2", label: "Build Client Dashboard (call launcher)" },
+              { id: "p1-w3-t3", label: "Build Client Dashboard (lead funnel chart)" },
+              { id: "p1-w3-t4", label: "Build Client Dashboard (recent calls table)" },
+              { id: "p1-w3-t5", label: "Build Operator Dashboard (client list view)" },
+              { id: "p1-w3-t6", label: "Build Operator Dashboard (payment status)" },
+              { id: "p1-w3-t7", label: "Build Operator Dashboard (call volume summary)" },
+              { id: "p1-w3-t8", label: "Add Supabase Auth (email/password login)" },
+              { id: "p1-w3-t9", label: "Deploy frontend to Vercel" },
+              { id: "p1-w3-t10", label: "Deploy backend to Render" },
+              { id: "p1-w3-t11", label: "Make dashboards mobile responsive" }
+            ]
+          },
+          {
+            id: "phase-1-week-4",
+            title: "Week 4 - Telugu + Final Testing",
+            tasks: [
+              { id: "p1-w4-t1", label: "Configure Vapi.ai Telugu voice model" },
+              { id: "p1-w4-t2", label: "Test 20 calls in Telugu" },
+              { id: "p1-w4-t3", label: "Add Hindi language option" },
+              { id: "p1-w4-t4", label: "Test 10 calls in Hindi" },
+              { id: "p1-w4-t5", label: "Test full end-to-end flow: CSV → AI dials → lead captured → dashboard updated" },
+              { id: "p1-w4-t6", label: "Fix top bugs from testing" },
+              { id: "p1-w4-t7", label: "Record 2-minute demo video (AI calling in Telugu)" },
+              { id: "p1-w4-t8", label: "Share demo video on LinkedIn and Instagram" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "phase-2",
+        title: "PHASE 2 — Month 3-4: Pilots & First Revenue",
+        isNested: false,
+        tasks: [
+          { id: "p2-t1", label: "Identify 3 real estate offices in Hyderabad for free pilot" },
+          { id: "p2-t2", label: "Approach and onboard Pilot Client 1 (free 30 days)" },
+          { id: "p2-t3", label: "Approach and onboard Pilot Client 2 (free 30 days)" },
+          { id: "p2-t4", label: "Approach and onboard Pilot Client 3 (free 30 days)" },
+          { id: "p2-t5", label: "Track pilot call answer rates" },
+          { id: "p2-t6", label: "Track pilot hang-up rates" },
+          { id: "p2-t7", label: "Track pilot appointment bookings" },
+          { id: "p2-t8", label: "Collect feedback from all 3 pilots" },
+          { id: "p2-t9", label: "Improve Telugu/Hindi conversation quality based on feedback" },
+          { id: "p2-t10", label: "Add WhatsApp follow-up integration (Twilio WhatsApp API)" },
+          { id: "p2-t11", label: "Convert Pilot 1 to paid plan" },
+          { id: "p2-t12", label: "Convert Pilot 2 to paid plan" },
+          { id: "p2-t13", label: "Convert Pilot 3 to paid plan" },
+          { id: "p2-t14", label: "Sign first 2 additional paying clients" },
+          { id: "p2-t15", label: "Reach Rs.35,000 MRR milestone" }
+        ]
+      },
+      {
+        id: "phase-3",
+        title: "PHASE 3 — Month 5-6: Product-Market Fit",
+        isNested: false,
+        tasks: [
+          { id: "p3-t1", label: "Launch referral program (1 free month per referral)" },
+          { id: "p3-t2", label: "Add Google Calendar appointment booking integration" },
+          { id: "p3-t3", label: "Build self-learning transcript analysis pipeline (Vector DB)" },
+          { id: "p3-t4", label: "Set up weekly Claude transcript analysis job" },
+          { id: "p3-t5", label: "Publish first LinkedIn post (RE AI tips in Telugu/English)" },
+          { id: "p3-t6", label: "Publish first YouTube demo video" },
+          { id: "p3-t7", label: "Host first free webinar for Hyderabad RE agents" },
+          { id: "p3-t8", label: "Reach 10 paying clients" },
+          { id: "p3-t9", label: "Reach Rs.1,00,000 MRR milestone" },
+          { id: "p3-t10", label: "Collect 1 written case study from a client" },
+          { id: "p3-t11", label: "Measure and document churn rate" }
+        ]
+      },
+      {
+        id: "phase-4",
+        title: "PHASE 4 — Month 7-9: Scale",
+        isNested: false,
+        tasks: [
+          { id: "p4-t1", label: "Hire part-time customer success person" },
+          { id: "p4-t2", label: "Build self-serve onboarding flow (docs + tutorial videos)" },
+          { id: "p4-t3", label: "Launch Enterprise tier" },
+          { id: "p4-t4", label: "Reach 25 paying clients" },
+          { id: "p4-t5", label: "Reach Rs.2,00,000 MRR milestone" },
+          { id: "p4-t6", label: "Expand outreach to Warangal real estate market" },
+          { id: "p4-t7", label: "Expand outreach to Vijayawada real estate market" },
+          { id: "p4-t8", label: "Start tracking Net Promoter Score (NPS) from clients" }
+        ]
+      },
+      {
+        id: "phase-5",
+        title: "PHASE 5 — Month 10-12: Enterprise & Funding",
+        isNested: false,
+        tasks: [
+          { id: "p5-t1", label: "Land first Enterprise client (large builder or franchise)" },
+          { id: "p5-t2", label: "Land 2nd Enterprise client" },
+          { id: "p5-t3", label: "Build API access for Enterprise tier" },
+          { id: "p5-t4", label: "Explore partnership with 99acres or MagicBricks" },
+          { id: "p5-t5", label: "Reach 40 paying clients" },
+          { id: "p5-t6", label: "Reach Rs.3,50,000 MRR milestone" },
+          { id: "p5-t7", label: "Prepare investor deck with 12-month data" },
+          { id: "p5-t8", label: "Apply to 2 startup accelerators or angel investors" }
+        ]
+      }
+    ];
+
+    // Reactive State Store
+    let state = {
+      completedTasks: {}, // key: taskId, val: boolean
+      expandedSections: {} // key: elementId, val: boolean
+    };
+
+    // Initialize data logic
+    function init() {
+      // 1. Set current date displaying local metadata
+      const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const displayDate = new Date().toLocaleDateString('en-IN', dateOptions);
+      document.getElementById('current-date-display').textContent = displayDate.toUpperCase();
+      document.getElementById('focus-date-lbl').textContent = new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }).toUpperCase();
+      
+      // 2. Load storage state
+      const savedState = localStorage.getItem('propai_dashboard_state');
+      if (savedState) {
+        state = JSON.parse(savedState);
+        // Ensure structure keys exist in case of partial storage load
+        if (!state.completedTasks) state.completedTasks = {};
+        if (!state.expandedSections) state.expandedSections = {};
+      } else {
+        // First-time fallback defaults: keep Phase 1 open by default
+        state.expandedSections['phase-1'] = true;
+        state.expandedSections['phase-1-week-1'] = true;
+      }
+
+      // Calculate days elapsed from start date
+      const start = new Date(START_DATE);
+      const now = new Date();
+      start.setHours(0,0,0,0);
+      now.setHours(0,0,0,0);
+      const diffTime = Math.max(0, now.getTime() - start.getTime());
+      const elapsedDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      document.getElementById('stats-elapsed').textContent = elapsedDays;
+
+      // 3. Render HTML dynamically to support smooth binding without writing 100 manual blocks
+      renderChecklist();
+      
+      // 4. Fire recalculations
+      updateProgress();
+      recalculateHeights();
+
+      // Adjust collapse listener when screen resizes to keep smooth max-height adjustments
+      window.addEventListener('resize', debounce(() => {
+        recalculateHeights();
+      }, 150));
+    }
+
+    // Dynamic Render Engine
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+
+      ROADMAP.forEach((phase) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'collapsible-wrapper';
+        wrapper.id = `${phase.id}-wrapper`;
+
+        // 1. Create phase header
+        const header = document.createElement('div');
+        header.className = 'collapsible-header';
+        header.setAttribute('role', 'button');
+        header.setAttribute('aria-expanded', state.expandedSections[phase.id] ? 'true' : 'false');
+        header.onclick = () => toggleSection(phase.id);
+
+        const headerLeft = document.createElement('div');
+        headerLeft.className = 'collapsible-header-left';
+        
+        // Chevron Icon SVG
+        const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chevron.setAttribute('class', 'chevron');
+        chevron.setAttribute('viewBox', '0 0 24 24');
+        chevron.innerHTML = `<polyline points="9 18 15 12 9 6"></polyline>`;
+        if (state.expandedSections[phase.id]) {
+          chevron.style.transform = 'rotate(90deg)';
+        }
+
+        const title = document.createElement('span');
+        title.className = 'collapsible-title';
+        title.textContent = phase.title;
+
+        headerLeft.appendChild(chevron);
+        headerLeft.appendChild(title);
+
+        const badge = document.createElement('span');
+        badge.className = 'collapsible-badge';
+        badge.id = `badge-${phase.id}`;
+        badge.textContent = `0/0`;
+
+        header.appendChild(headerLeft);
+        header.appendChild(badge);
+
+        // 2. Create content container
+        const content = document.createElement('div');
+        content.className = 'collapsible-content';
+        content.id = `${phase.id}-content`;
+        if (state.expandedSections[phase.id]) {
+          content.classList.add('expanded');
+        }
+
+        const body = document.createElement('div');
+        body.className = 'collapsible-body';
+
+        if (phase.isNested) {
+          // Nested Weeks in Phase 1
+          phase.weeks.forEach((week) => {
+            const weekWrapper = document.createElement('div');
+            weekWrapper.className = 'nested-week-wrapper';
+
+            const wHeader = document.createElement('div');
+            wHeader.className = 'nested-week-header';
+            wHeader.onclick = (e) => {
+              // Prevent parent trigger
+              e.stopPropagation();
+              toggleSection(week.id);
+            };
+
+            const wTitle = document.createElement('div');
+            wTitle.className = 'nested-week-title';
+
+            const wChevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            wChevron.setAttribute('class', 'chevron');
+            wChevron.setAttribute('viewBox', '0 0 24 24');
+            wChevron.innerHTML = `<polyline points="9 18 15 12 9 6"></polyline>`;
+            if (state.expandedSections[week.id]) {
+              wChevron.style.transform = 'rotate(90deg)';
+            }
+
+            const wTitleText = document.createElement('span');
+            wTitleText.textContent = week.title;
+
+            wTitle.appendChild(wChevron);
+            wTitle.appendChild(wTitleText);
+
+            const wBadge = document.createElement('span');
+            wBadge.className = 'collapsible-badge';
+            wBadge.id = `badge-${week.id}`;
+            wBadge.textContent = '0/0';
+
+            wHeader.appendChild(wTitle);
+            wHeader.appendChild(wBadge);
+
+            const wContent = document.createElement('div');
+            wContent.className = 'collapsible-content';
+            wContent.id = `${week.id}-content`;
+            if (state.expandedSections[week.id]) {
+              wContent.classList.add('expanded');
+            }
+
+            const wBody = document.createElement('div');
+            wBody.className = 'collapsible-body';
+            wBody.style.padding = '8px 16px 16px 16px';
+
+            // Week tasks
+            week.tasks.forEach((task) => {
+              wBody.appendChild(createTaskItemElement(task));
+            });
+
+            wContent.appendChild(wBody);
+            weekWrapper.appendChild(wHeader);
+            weekWrapper.appendChild(wContent);
+            body.appendChild(weekWrapper);
+          });
+        } else {
+          // Direct Tasks
+          phase.tasks.forEach((task) => {
+            body.appendChild(createTaskItemElement(task));
+          });
+        }
+
+        content.appendChild(body);
+        wrapper.appendChild(header);
+        wrapper.appendChild(content);
+        container.appendChild(wrapper);
+      });
+    }
+
+    // Helper: Creates clean checkbox HTML structure
+    function createTaskItemElement(task) {
+      const label = document.createElement('label');
+      label.className = 'task-item';
+      label.id = `task-row-${task.id}`;
+
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.className = 'task-checkbox-input';
+      input.id = task.id;
+      input.checked = !!state.completedTasks[task.id];
+      input.onchange = () => toggleTask(task.id);
+
+      const customBox = document.createElement('span');
+      customBox.className = 'custom-checkbox-box';
+
+      const text = document.createElement('span');
+      text.className = 'task-label-text';
+      text.textContent = task.label;
+
+      label.appendChild(input);
+      label.appendChild(customBox);
+      label.appendChild(text);
+
+      return label;
+    }
+
+    // Core Interaction: Toggle specific task state
+    function toggleTask(id) {
+      const checkbox = document.getElementById(id);
+      if (!checkbox) return;
+      
+      state.completedTasks[id] = checkbox.checked;
+      saveState();
+      
+      // Update UI Progress Metrics
+      updateProgress();
+      
+      // If unchecked items trigger widget shift
+      updateDailyFocus();
+    }
+
+    // Expand/Collapse execution with height transitions
+    function toggleSection(sectionId) {
+      const content = document.getElementById(`${sectionId}-content`);
+      const header = content.previousElementSibling;
+      const chevron = header.querySelector('.chevron');
+      const isExpanded = content.classList.contains('expanded');
+
+      if (isExpanded) {
+        content.classList.remove('expanded');
+        content.style.maxHeight = '0px';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+        state.expandedSections[sectionId] = false;
+        header.setAttribute('aria-expanded', 'false');
+      } else {
+        content.classList.add('expanded');
+        if (chevron) chevron.style.transform = 'rotate(90deg)';
+        state.expandedSections[sectionId] = true;
+        header.setAttribute('aria-expanded', 'true');
+      }
+
+      saveState();
+      recalculateHeights();
+    }
+
+    // Multi-layered height adjustment resolving pixel overflows in nested elements
+    function recalculateHeights() {
+      // 1. Collapse all non-expanded containers
+      const collapsed = document.querySelectorAll('.collapsible-content:not(.expanded)');
+      collapsed.forEach(el => el.style.maxHeight = '0px');
+
+      // 2. Fetch all expanded divs and sort by DOM depth (weeks before phases)
+      const expanded = Array.from(document.querySelectorAll('.collapsible-content.expanded'));
+      
+      expanded.sort((a, b) => {
+        const depthA = getElementDepth(a);
+        const depthB = getElementDepth(b);
+        return depthB - depthA; // Deepest first
+      });
+
+      expanded.forEach(el => {
+        el.style.maxHeight = 'none'; // Temporarily clear constraint
+        const height = el.scrollHeight;
+        el.style.maxHeight = `${height}px`; // Apply calculated bounds
+      });
+    }
+
+    function getElementDepth(el) {
+      let depth = 0;
+      let parent = el.parentElement;
+      while (parent) {
+        if (parent.classList.contains('collapsible-content')) {
+          depth++;
+        }
+        parent = parent.parentElement;
+      }
+      return depth;
+    }
+
+    // Global state calculations
+    function updateProgress() {
+      let totalTasksCount = 0;
+      let completedTasksCount = 0;
+
+      ROADMAP.forEach((phase) => {
+        let phaseTotal = 0;
+        let phaseCompleted = 0;
+
+        if (phase.isNested) {
+          phase.weeks.forEach((week) => {
+            let weekTotal = 0;
+            let weekCompleted = 0;
+            
+            week.tasks.forEach((task) => {
+              weekTotal++;
+              if (state.completedTasks[task.id]) {
+                weekCompleted++;
+              }
+            });
+
+            // Update nested week badges
+            const weekBadge = document.getElementById(`badge-${week.id}`);
+            if (weekBadge) {
+              weekBadge.textContent = `${weekCompleted}/${weekTotal}`;
+            }
+
+            phaseTotal += weekTotal;
+            phaseCompleted += weekCompleted;
+          });
+        } else {
+          phase.tasks.forEach((task) => {
+            phaseTotal++;
+            if (state.completedTasks[task.id]) {
+              phaseCompleted++;
+            }
+          });
+        }
+
+        // Update top-level Phase badge
+        const phaseBadge = document.getElementById(`badge-${phase.id}`);
+        if (phaseBadge) {
+          phaseBadge.textContent = `${phaseCompleted}/${phaseTotal}`;
+        }
+
+        totalTasksCount += phaseTotal;
+        completedTasksCount += phaseCompleted;
+      });
+
+      const remainingTasksCount = totalTasksCount - completedTasksCount;
+      const progressPercent = totalTasksCount > 0 ? Math.round((completedTasksCount / totalTasksCount) * 100) : 0;
+
+      // Update progress bar
+      const barEl = document.getElementById('progress-bar-el');
+      if (barEl) {
+        barEl.style.width = `${progressPercent}%`;
+        barEl.parentElement.setAttribute('aria-valuenow', progressPercent);
+      }
+
+      // Update text values
+      document.getElementById('progress-percentage-val').textContent = `${progressPercent}%`;
+      document.getElementById('stats-total').textContent = totalTasksCount;
+      document.getElementById('stats-completed').textContent = completedTasksCount;
+      document.getElementById('stats-remaining').textContent = remainingTasksCount;
+
+      // Dynamic status label evaluation
+      let label = "Getting Started";
+      if (progressPercent >= 100) {
+        label = "Launch Ready! 🚀";
+      } else if (progressPercent >= 75) {
+        label = "MVP Ready";
+      } else if (progressPercent >= 40) {
+        label = "Building Momentum";
+      } else if (progressPercent >= 15) {
+        label = "Starting Velocity";
+      }
+      document.getElementById('progress-status-lbl').textContent = label;
+
+      // Keep Focus Widget synchronized
+      updateDailyFocus();
+    }
+
+    // Daily Focus Algorithm: Search for the first unchecked item in sequence
+    function updateDailyFocus() {
+      let activePhaseTitle = "Launch Achieved";
+      let focusTaskText = "All milestones achieved! PropAI is fully built. 🚀";
+      let focusTaskId = null;
+      let found = false;
+
+      for (let pIndex = 0; pIndex < ROADMAP.length; pIndex++) {
+        const phase = ROADMAP[pIndex];
+        
+        if (phase.isNested) {
+          for (let wIndex = 0; wIndex < phase.weeks.length; wIndex++) {
+            const week = phase.weeks[wIndex];
+            for (let tIndex = 0; tIndex < week.tasks.length; tIndex++) {
+              const task = week.tasks[tIndex];
+              if (!state.completedTasks[task.id]) {
+                activePhaseTitle = `${phase.title.split(":")[0]} • ${week.title.split("-")[0].trim()}`;
+                focusTaskText = task.label;
+                focusTaskId = task.id;
+                found = true;
+                break;
+              }
+            }
+            if (found) break;
+          }
+        } else {
+          for (let tIndex = 0; tIndex < phase.tasks.length; tIndex++) {
+            const task = phase.tasks[tIndex];
+            if (!state.completedTasks[task.id]) {
+              activePhaseTitle = phase.title.split(":")[0];
+              focusTaskText = task.label;
+              focusTaskId = task.id;
+              found = true;
+              break;
+            }
+          }
+        }
+        if (found) break;
+      }
+
+      const phaseTitleEl = document.getElementById('focus-phase-title');
+      const textEl = document.getElementById('focus-task-text');
+      const actionBtn = document.getElementById('btn-focus-action');
+
+      phaseTitleEl.textContent = activePhaseTitle;
+      textEl.textContent = focusTaskText;
+
+      if (found && focusTaskId) {
+        actionBtn.disabled = false;
+        actionBtn.dataset.taskId = focusTaskId;
+        actionBtn.textContent = "Mark Done";
+      } else {
+        actionBtn.disabled = true;
+        actionBtn.removeAttribute('data-task-id');
+        actionBtn.textContent = "Completed";
+      }
+    }
+
+    // Automatically expands collapsed sections if the targeted task is inside them
+    function expandToTask(taskId) {
+      const taskRow = document.getElementById(`task-row-${taskId}`);
+      if (!taskRow) return;
+
+      let parent = taskRow.parentElement;
+      let needsRecalc = false;
+
+      while (parent) {
+        if (parent.classList.contains('collapsible-content') && !parent.classList.contains('expanded')) {
+          parent.classList.add('expanded');
+          
+          // Align chevron indicator and aria properties
+          const header = parent.previousElementSibling;
+          if (header) {
+            header.setAttribute('aria-expanded', 'true');
+            const chevron = header.querySelector('.chevron');
+            if (chevron) chevron.style.transform = 'rotate(90deg)';
+          }
+
+          const sectionId = parent.id.replace('-content', '');
+          state.expandedSections[sectionId] = true;
+          needsRecalc = true;
+        }
+        parent = parent.parentElement;
+      }
+
+      if (needsRecalc) {
+        saveState();
+        recalculateHeights();
+      }
+    }
+
+    // Action triggered from clicking Focus Button
+    function completeFocusTask() {
+      const actionBtn = document.getElementById('btn-focus-action');
+      const taskId = actionBtn.dataset.taskId;
+      if (!taskId) return;
+
+      // Expand to this task if it is currently hidden inside a collapsed accordion
+      expandToTask(taskId);
+
+      // 1. Tick DOM checkbox
+      const checkbox = document.getElementById(taskId);
+      if (checkbox) {
+        checkbox.checked = true;
+        
+        // Visual indicator trick: temporarily glow row to draw eye
+        const row = document.getElementById(`task-row-${taskId}`);
+        if (row) {
+          row.style.backgroundColor = '#222';
+          setTimeout(() => {
+            row.style.backgroundColor = 'transparent';
+          }, 600);
+        }
+      }
+
+      // 2. Update status and save
+      state.completedTasks[taskId] = true;
+      saveState();
+
+      // 3. Recalculate metrics
+      updateProgress();
+    }
+
+    // Data persistent handles
+    function saveState() {
+      localStorage.setItem('propai_dashboard_state', JSON.stringify(state));
+    }
+
+    // Performance limiters (debounce for resizing window reflows)
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+
+    // Start App
+    window.onload = init;
+  </script>
+</body>
+</html>
